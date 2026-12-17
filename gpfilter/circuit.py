@@ -31,10 +31,22 @@ def impedance(node, f):
     return z_left * z_right / (z_left + z_right)          # PARALLEL
 
 
+def parallel_load(z_b):
+    """Z_B in parallel with the load resistance (``None`` or inf: no load)."""
+    load = config.LOAD_RESISTANCE
+    if load is None or not np.isfinite(load):
+        return z_b
+    with np.errstate(all="ignore"):
+        return z_b * load / (z_b + load)
+
+
 def transfer(tree_a, tree_b, f):
-    """Voltage divider Vs/Ve = Z_B / (Z_A + Z_B)."""
-    z_a = impedance(tree_a, f)
-    z_b = impedance(tree_b, f)
+    """Vs/Ve = Z_BL / (Rs + Z_A + Z_BL), with Z_BL = Z_B // RL.
+
+    With the default Rs = 0 and no load this is the ideal divider
+    Z_B / (Z_A + Z_B) of the paper."""
+    z_a = impedance(tree_a, f) + config.SOURCE_RESISTANCE
+    z_b = parallel_load(impedance(tree_b, f))
     with np.errstate(all="ignore"):
         return z_b / (z_a + z_b)
 

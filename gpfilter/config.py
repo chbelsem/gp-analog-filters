@@ -56,6 +56,19 @@ def mask():
     return MASKS[MASK_NAME]
 
 
+# ------------------------------------------------- source and load impedance
+# The divider is ideal by default (Rs = 0, no load), which is what the NCITIS'26
+# paper uses. A real audio chain adds a source resistance in series with tree A
+# and a load resistance in parallel with tree B:
+#     Vs/Ve = Z_BL / (Rs + Z_A + Z_BL),   Z_BL = Z_B // RL
+# Use it with ``config.override(**config.AUDIO_CHAIN)``.
+SOURCE_RESISTANCE = 0.0                  # ohm, in series with tree A
+LOAD_RESISTANCE = None                   # ohm, in parallel with tree B (None = open)
+AUDIO_CHAIN = {                          # line output -> sound-card input
+    "SOURCE_RESISTANCE": 600.0,
+    "LOAD_RESISTANCE": 10e3,
+}
+
 # ------------------------------------------------------- genetic algorithm
 POPULATION_SIZE = 200
 N_GENERATIONS = 100

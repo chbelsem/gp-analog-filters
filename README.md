@@ -44,6 +44,23 @@ tests/                    unit tests
 results/                  data behind the paper (see below)
 ```
 
+## Source and load impedance (audio chain)
+
+By default the divider is ideal (`SOURCE_RESISTANCE = 0`, `LOAD_RESISTANCE = None`),
+which is what the paper uses, so all paper results are unchanged. To model a real audio
+chain (600 ohm line output, 10 kohm sound-card input), a source resistance is added in
+series with tree A and a load resistance in parallel with tree B,
+`Vs/Ve = Z_BL / (Rs + Z_A + Z_BL)` with `Z_BL = Z_B // RL`:
+
+```python
+from gpfilter import config
+with config.override(**config.AUDIO_CHAIN):
+    ...  # evolution, fitness and gain all include Rs and RL
+```
+
+The passband gain can then not exceed `RL / (Rs + RL)` (-0.51 dB for the values above).
+Rs and RL are fixed, so they are not counted in the node penalty.
+
 ## Reproducing the paper
 
 ```bash

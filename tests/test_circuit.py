@@ -47,3 +47,21 @@ def test_paper_run_preset_has_the_zero_hertz_point():
     with config.override(MASK_NAME="lowpass_paper_run"):
         grid = frequency_grid()
     assert len(grid) == 56 and grid[0] == 0.0
+
+
+def test_default_is_unloaded_divider():
+    assert config.SOURCE_RESISTANCE == 0.0 and config.LOAD_RESISTANCE is None
+
+
+def test_source_and_load_resistance():
+    # 1k / 1k divider with Rs = 600 and RL = 10k: 909.09 / (600 + 1000 + 909.09)
+    with config.override(**config.AUDIO_CHAIN):
+        _, gain = gain_curve(R(1000), R(1000))
+    assert np.allclose(gain, 20 * np.log10(909.0909 / 2509.0909), atol=1e-3)   # -8.82 dB
+
+
+def test_load_resistance_is_restored_after_override():
+    with config.override(**config.AUDIO_CHAIN):
+        pass
+    _, gain = gain_curve(R(1000), R(1000))
+    assert np.allclose(gain, -6.02, atol=0.01)
